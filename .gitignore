@@ -1,0 +1,29 @@
+# Swift build artifacts
+.build/
+*.o
+*.d
+
+# App bundle produced by build.sh
+build/
+
+# Xcode
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+DerivedData/
+*.moved-aside
+*.playground/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# IDE
+.vscode/
+.idea/
+
+# Local tool data (not source)
+docs/
+.codemie/
