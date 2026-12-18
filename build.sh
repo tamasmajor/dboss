@@ -42,11 +42,22 @@ if [[ "${1:-}" == "dmg" ]]; then
     # The custom-icon flag only sticks when set on the mounted volume, so build a writable image first.
     RW="$(mktemp -d)/DBoss-rw.dmg"
     MNT="$(mktemp -d)"
-    hdiutil create -volname "DBoss" -srcfolder "$STAGING" -ov -format UDRW "$RW" > /dev/null
-    hdiutil attach "$RW" -mountpoint "$MNT" -nobrowse -quiet
+    # hdiutil intermittently fails with "resource busy" (exit 16) on CI runners, so retry.
+    retry() {
+        local attempt
+        for attempt in 1 2 3 4 5; do
+            "$@" && return 0
+            echo "Attempt $attempt failed: $*" >&2
+            sleep $((attempt * 3))
+        done
+        return 1
+    }
+    retry hdiutil create -volname "DBoss" -srcfolder "$STAGING" -ov -format UDRW "$RW"
+    retry hdiutil attach "$RW" -mountpoint "$MNT" -nobrowse
     SetFile -a C "$MNT"
-    hdiutil detach "$MNT" -quiet
-    hdiutil convert "$RW" -format UDZO -o "$DMG" -ov > /dev/null
+    sync
+    retry hdiutil detach "$MNT" || hdiutil detach "$MNT" -force
+    retry hdiutil convert "$RW" -format UDZO -o "$DMG" -ov
     rm -rf "$STAGING" "${RW:h}" "$MNT"
     echo "Created $DMG"
 fi
