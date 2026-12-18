@@ -2,6 +2,8 @@
 
 A macOS menu bar app for per-application volume control. Adjust the volume of each app independently, set a master level on top of the device volume, and mute any app — all from a single popover.
 
+**[Download DBoss.dmg](https://github.com/tamasmajor/dboss/releases/latest/download/DBoss.dmg)** (Apple Silicon, macOS 14.2+). No Xcode or build tools needed. See [Install](#install) for the first-launch steps.
+
 ## How it works
 
 macOS has no public per-process volume API. DBoss uses **CoreAudio process taps** (`CATapDescription`, available since macOS 14.2): when an app's volume is below 100%, DBoss taps its audio stream, silences the app's direct output, and replays the stream at the chosen level through the same output device. At 100% the tap is removed and the app's audio is left completely untouched.
