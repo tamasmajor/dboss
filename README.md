@@ -20,7 +20,7 @@ Failure is safe: if DBoss quits or crashes, the tap is released and every app's 
 
 Download `DBoss.dmg` from the [latest release](https://github.com/tamasmajor/dboss/releases/latest), open it and drag DBoss to Applications. No Xcode needed. The release build is for Apple Silicon Macs.
 
-The app is not notarized, so macOS warns that it was downloaded from the internet. To open it anyway, right-click DBoss in Applications, choose **Open**, then **Open** again. Alternatively, run:
+The app is not notarized, so macOS blocks it the first time you launch it. To allow it, try to open DBoss once, then go to **System Settings → Privacy & Security**, scroll down to the message about DBoss and click **Open Anyway**. Alternatively, run:
 
 ```zsh
 xattr -d com.apple.quarantine /Applications/DBoss.app
