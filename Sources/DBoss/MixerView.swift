@@ -3,6 +3,7 @@ import SwiftUI
 
 struct MixerView: View {
     @ObservedObject var model: MixerModel
+    @State private var contentHeight: CGFloat = 0
 
     var body: some View {
         VStack(spacing: 0) {
@@ -33,6 +34,8 @@ struct MixerView: View {
             footer
         }
         .frame(width: 330)
+        .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { contentHeight = $0 }
+        .background(WindowHeightSync(height: contentHeight))
     }
 
     private var footer: some View {
@@ -57,6 +60,50 @@ struct MixerView: View {
             }
         }
         .padding(12)
+    }
+}
+
+/// MenuBarExtra's panel can keep a stale height when the content shrinks (e.g. the empty state is
+/// replaced by a few app rows), leaving a transparent band under the menu bar. This forces the panel
+/// to the content height and keeps its top edge where it is.
+private struct WindowHeightSync: NSViewRepresentable {
+    let height: CGFloat
+
+    func makeNSView(context: Context) -> SyncView { SyncView() }
+
+    func updateNSView(_ view: SyncView, context: Context) {
+        view.height = height
+        view.sync()
+    }
+
+    final class SyncView: NSView {
+        var height: CGFloat = 0
+        private var observers: [NSObjectProtocol] = []
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            observers.forEach(NotificationCenter.default.removeObserver)
+            observers = []
+            guard let window else { return }
+            for name in [NSWindow.didBecomeKeyNotification, NSWindow.didResizeNotification] {
+                observers.append(NotificationCenter.default.addObserver(
+                    forName: name, object: window, queue: .main
+                ) { [weak self] _ in self?.sync() })
+            }
+            sync()
+        }
+
+        func sync() {
+            DispatchQueue.main.async { [weak self] in
+                guard let self, let window = self.window, self.height > 0 else { return }
+                let current = window.contentRect(forFrameRect: window.frame).height
+                guard abs(current - self.height) > 0.5 else { return }
+                var frame = window.frameRect(forContentRect: NSRect(x: 0, y: 0, width: window.frame.width, height: self.height))
+                frame.origin = NSPoint(x: window.frame.minX, y: window.frame.maxY - frame.height)
+                frame.size.width = window.frame.width
+                window.setFrame(frame, display: true)
+            }
+        }
     }
 }
 
