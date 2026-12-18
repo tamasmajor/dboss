@@ -14,14 +14,36 @@ Failure is safe: if DBoss quits or crashes, the tap is released and every app's 
 - Xcode with the macOS SDK and an Apple Development signing identity
 - Audio capture permission granted when macOS prompts for it on first launch
 
-## Build
+## Install
+
+Download `DBoss.dmg` from the [latest release](https://github.com/tamasmajor/dboss/releases/latest), open it and drag DBoss to Applications. No Xcode needed. The release build is for Apple Silicon Macs.
+
+The app is not notarized, so macOS warns that it was downloaded from the internet. To open it anyway, right-click DBoss in Applications, choose **Open**, then **Open** again. Alternatively, run:
+
+```zsh
+xattr -d com.apple.quarantine /Applications/DBoss.app
+```
+
+Release builds are ad-hoc signed, so macOS may ask for audio capture permission again after you update.
+
+## Build from source
 
 ```zsh
 ./build.sh          # produces build/DBoss.app
 ./build.sh install  # also copies to ~/Applications/DBoss.app
+./build.sh dmg      # also produces build/DBoss.dmg
 ```
 
-The script signs the app with your Apple Development certificate so the audio-capture permission survives rebuilds without re-prompting.
+The script signs the app with your Apple Development certificate if one is available, so the audio-capture permission survives rebuilds without re-prompting. Without one it signs ad hoc.
+
+## Releasing
+
+Push a version tag and GitHub Actions builds the DMG and attaches it to a GitHub release:
+
+```zsh
+git tag v1.0.0
+git push origin v1.0.0
+```
 
 ## Usage
 
@@ -45,7 +67,9 @@ Sources/DBoss/
   CoreAudioHelpers.swift  thin CoreAudio wrappers
 Resources/
   Info.plist              app bundle metadata
-build.sh                  build + sign script
+build.sh                  build + sign + dmg script
+.github/workflows/
+  release.yml             builds and publishes the DMG on version tags
 ```
 
 ## Limitations
@@ -53,4 +77,4 @@ build.sh                  build + sign script
 - An app that routes audio to a non-default output device is redirected to the default output while its tap is active.
 - When the master is below 100%, a newly started app may play at full volume for up to ~250 ms before its tap is created.
 - Hardware volume (a headset wheel, a monitor's OSD) cannot be read or set by macOS software.
-- Not distributed or notarized — personal use only.
+- Not notarized (no paid Apple Developer account), so first launch needs the manual "Open anyway" step described above.

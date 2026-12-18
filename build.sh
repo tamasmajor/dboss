@@ -1,6 +1,7 @@
 #!/bin/zsh
 # Usage: ./build.sh           build build/DBoss.app
 #        ./build.sh install   also copy it to ~/Applications
+#        ./build.sh dmg       also create build/DBoss.dmg
 set -euo pipefail
 cd "${0:A:h}"
 
@@ -28,4 +29,15 @@ if [[ "${1:-}" == "install" ]]; then
     rm -rf "$HOME/Applications/DBoss.app"
     cp -R "$APP" "$HOME/Applications/DBoss.app"
     echo "Installed to ~/Applications/DBoss.app"
+fi
+
+if [[ "${1:-}" == "dmg" ]]; then
+    DMG="build/DBoss.dmg"
+    STAGING=$(mktemp -d)
+    cp -R "$APP" "$STAGING/"
+    ln -s /Applications "$STAGING/Applications"
+    rm -f "$DMG"
+    hdiutil create -volname "DBoss" -srcfolder "$STAGING" -ov -format UDZO "$DMG"
+    rm -rf "$STAGING"
+    echo "Created $DMG"
 fi
