@@ -28,6 +28,8 @@ xattr -d com.apple.quarantine /Applications/DBoss.app
 
 Release builds are ad-hoc signed, so macOS may ask for audio capture permission again after you update.
 
+![DBoss popover showing per-app volume sliders, device volume and master](screenshot.png)
+
 ## Build from source
 
 ```zsh
